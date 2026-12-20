@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.instadeck.suite'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.instadeck.suite'
+        minSdk 28
+        targetSdk 35
+        versionCode 3
+        versionName '1.2-drive-ci'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    def ciKeystorePath = System.getenv('CI_KEYSTORE_PATH')
+    def ciStorePassword = System.getenv('CI_KEYSTORE_PASSWORD')
+    def ciKeyAlias = System.getenv('CI_KEY_ALIAS')
+    def ciKeyPassword = System.getenv('CI_KEY_PASSWORD')
+    if (ciKeystorePath && ciStorePassword && ciKeyAlias && ciKeyPassword) {
+        signingConfigs {
+            ci {
+                storeFile file(ciKeystorePath)
+                storePassword ciStorePassword
+                keyAlias ciKeyAlias
+                keyPassword ciKeyPassword
+            }
+        }
+        buildTypes {
+            debug {
+                signingConfig signingConfigs.ci
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-auth:21.3.0'
+}
